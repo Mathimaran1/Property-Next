@@ -1,8 +1,9 @@
 
 import uuid
 
+
 def to_dict(row) -> dict:
-    
+
     if row is None:
         return None
     result = {}
@@ -15,6 +16,7 @@ def to_dict(row) -> dict:
             result[key] = val
     return result
 
+
 def to_list(rows) -> list:
-    
+
     return [to_dict(r) for r in rows]

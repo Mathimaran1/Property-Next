@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: homelease
+
+  mongodb:
+    build:
+      context: .
+      dockerfile: Dockerfile.mongo
+    ports:
+      - "27017:27017"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      PG_USER: postgres
+      PG_PASSWORD: password
+      # We use the service name "postgres" instead of localhost so Docker can connect them!
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: homelease
+      # We use the service name "mongodb" instead of localhost
+      MONGO_URL: mongodb://mongodb:27017
+      MONGO_DB: homelease
+    depends_on:
+      - postgres
+      - mongodb

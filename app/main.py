@@ -1,11 +1,9 @@
-import os
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from dotenv import load_dotenv
-
-load_dotenv()
-
+from app.models import pg_models  # noqa: F401
+from app.models.mongo_models import PropertyDetails
+from app.database.connection import mongo_db, engine, Base
+from sqlalchemy import text
+from beanie import init_beanie
+from contextlib import asynccontextmanager
 from app.routes import (
     auth_routes,
     seller_request_routes,
@@ -15,27 +13,28 @@ from app.routes import (
     maintenance_routes,
     appointment_routes
 )
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
 
-from contextlib import asynccontextmanager
-from beanie import init_beanie
-from sqlalchemy import text
-from app.database.connection import mongo_db, engine, Base
-from app.models.mongo_models import PropertyDetails
+load_dotenv()
 
-import app.models.pg_models
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.execute(text("CREATE SCHEMA IF NOT EXISTS property_nest"))
         await conn.run_sync(Base.metadata.create_all)
-    
+
     await init_beanie(database=mongo_db, document_models=[PropertyDetails])
     yield
 
 app = FastAPI(
     title="HomeLease Pro API",
-    description="Property rental management platform — Register, list properties, apply for rent, manage leases and maintenance.",
+    description=("Property rental management platform — Register, list "
+                 "properties, apply for rent, manage leases and maintenance."),
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -59,6 +58,7 @@ app.include_router(application_routes.router)
 app.include_router(lease_routes.router)
 app.include_router(maintenance_routes.router)
 app.include_router(appointment_routes.router)
+
 
 @app.get("/", tags=["Health"])
 def root():

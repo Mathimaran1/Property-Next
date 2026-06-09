@@ -1,0 +1,6 @@
+FROM postgres:15
+
+# You can add custom initialization scripts here if you ever need to pre-load data
+# COPY init.sql /docker-entrypoint-initdb.d/
+
+# For now, it will act exactly like the official image, but hosted on your Docker Hub account!

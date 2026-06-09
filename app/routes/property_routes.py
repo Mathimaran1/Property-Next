@@ -12,6 +12,7 @@ router = APIRouter(prefix="/api/properties", tags=["Properties"])
 
 UPLOAD_DIR = os.getenv("UPLOAD_DIR", "uploads")
 
+
 @router.get("/")
 async def get_properties(
     city: Optional[str] = Query(None),
@@ -19,32 +20,36 @@ async def get_properties(
     min_rent: Optional[float] = Query(None),
     max_rent: Optional[float] = Query(None),
     available: Optional[bool] = Query(None),
-    sort:          str             = Query("newest"),
+    sort: str = Query("newest"),
     db: AsyncSession = Depends(get_db)
 ):
-    
+
     return await property_service.get_properties(db, city, property_type, min_rent, max_rent, available, sort)
+
 
 @router.get("/admin/all")
 async def get_all_properties_admin(
     current_user: dict = Depends(require_roles("ADMIN")),
     db: AsyncSession = Depends(get_db)
 ):
-    
+
     return await property_service.get_all_properties_admin(db)
+
 
 @router.get("/mine")
 async def get_my_properties(
     current_user: dict = Depends(require_roles("SELLER", "ADMIN")),
     db: AsyncSession = Depends(get_db)
 ):
-    
+
     return await property_service.get_my_properties(current_user["user_id"], db)
+
 
 @router.get("/{property_id}")
 async def get_property(property_id: str, db: AsyncSession = Depends(get_db)):
-    
+
     return await property_service.get_property(property_id, db)
+
 
 @router.post("/")
 async def create_property(
@@ -52,8 +57,9 @@ async def create_property(
     current_user: dict = Depends(require_roles("SELLER", "ADMIN")),
     db: AsyncSession = Depends(get_db)
 ):
-    
+
     return await property_service.create_property(body, current_user["user_id"], db)
+
 
 @router.patch("/{property_id}")
 async def update_property(
@@ -62,10 +68,11 @@ async def update_property(
     current_user: dict = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    
+
     return await property_service.update_property(
         property_id, body, current_user["user_id"], current_user.get("roles", []), db
     )
+
 
 @router.post("/{property_id}/images")
 async def upload_images(
@@ -84,7 +91,11 @@ async def upload_images(
         image_urls.append(f"/uploads/properties/{property_id}/{safe_name}")
 
     await property_service.save_property_images(property_id, image_urls)
-    return {"message": f"{len(image_urls)} image(s) uploaded", "urls": image_urls}
+    return {
+        "message": f"{
+            len(image_urls)} image(s) uploaded",
+        "urls": image_urls}
+
 
 @router.post("/{property_id}/proof")
 async def upload_proof(
@@ -103,13 +114,14 @@ async def upload_proof(
     await property_service.save_property_proof(property_id, proof_url)
     return {"message": "Proof document uploaded", "url": proof_url}
 
+
 @router.delete("/{property_id}")
 async def delete_property(
     property_id: str,
     current_user: dict = Depends(require_roles("SELLER", "ADMIN")),
     db: AsyncSession = Depends(get_db)
 ):
-    
+
     return await property_service.delete_property(
         property_id, current_user["user_id"], current_user.get("roles", []), db
     )

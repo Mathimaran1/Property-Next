@@ -5,16 +5,16 @@ from dotenv import load_dotenv
 load_dotenv()
 
 conn = psycopg2.connect(
-    dbname=os.getenv("PG_DATABASE"), 
-    user=os.getenv("PG_USER"), 
-    password=os.getenv("PG_PASSWORD"), 
+    dbname=os.getenv("PG_DATABASE"),
+    user=os.getenv("PG_USER"),
+    password=os.getenv("PG_PASSWORD"),
     host=os.getenv("PG_HOST")
 )
 print("Connected to:", conn.get_dsn_parameters())
 cur = conn.cursor()
 cur.execute("""
-    SELECT table_name 
-    FROM information_schema.tables 
+    SELECT table_name
+    FROM information_schema.tables
     WHERE table_schema = 'property_nest'
 """)
 tables = cur.fetchall()

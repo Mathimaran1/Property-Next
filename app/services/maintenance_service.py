@@ -5,8 +5,12 @@ from typing import Optional
 from app.models.pg_models import MaintenanceRequest, Lease, Property
 from app.schemas.maintenance_schema import MaintenanceCreate, MaintenanceStatusUpdate
 
-async def raise_request(body: MaintenanceCreate, user_id: str, db: AsyncSession):
-    
+
+async def raise_request(
+        body: MaintenanceCreate,
+        user_id: str,
+        db: AsyncSession):
+
     result = await db.execute(select(Lease).filter(Lease.id == int(body.lease_id), Lease.tenant_id == int(user_id)))
     lease = result.scalars().first()
     if not lease:
@@ -24,19 +28,23 @@ async def raise_request(body: MaintenanceCreate, user_id: str, db: AsyncSession)
         description=body.description,
         image_urls=[]
     )
-    
+
     try:
         db.add(new_req)
         await db.commit()
     except Exception:
         await db.rollback()
         raise
-        
+
     await db.refresh(new_req)
-    return {"message": "Maintenance request raised", "request_id": str(new_req.id)}
+    return {
+        "message": "Maintenance request raised",
+        "request_id": str(
+            new_req.id)}
+
 
 async def upload_images(request_id: str, urls: list, db: AsyncSession):
-    
+
     result = await db.execute(select(MaintenanceRequest).filter(MaintenanceRequest.id == int(request_id)))
     req = result.scalars().first()
     if req:
@@ -47,14 +55,25 @@ async def upload_images(request_id: str, urls: list, db: AsyncSession):
         except Exception:
             await db.rollback()
             raise
-    return {"message": "Images uploaded", "request_id": str(req.id) if req else None}
+    return {
+        "message": "Images uploaded",
+        "request_id": str(
+            req.id) if req else None}
 
-async def list_requests(property_id: Optional[str], lease_id: Optional[str], status: Optional[str], as_admin: bool, user_id: str, roles: list, db: AsyncSession):
-    
+
+async def list_requests(
+        property_id: Optional[str],
+        lease_id: Optional[str],
+        status: Optional[str],
+        as_admin: bool,
+        user_id: str,
+        roles: list,
+        db: AsyncSession):
+
     query = select(MaintenanceRequest)
 
     if as_admin and "ADMIN" in roles:
-        pass # sees all
+        pass  # sees all
     elif "SELLER" in roles:
         query = query.join(Property, MaintenanceRequest.property_id == Property.id).filter(
             or_(Property.owner_id == int(user_id), MaintenanceRequest.tenant_id == int(user_id))
@@ -63,7 +82,8 @@ async def list_requests(property_id: Optional[str], lease_id: Optional[str], sta
         query = query.filter(MaintenanceRequest.tenant_id == int(user_id))
 
     if property_id:
-        query = query.filter(MaintenanceRequest.property_id == int(property_id))
+        query = query.filter(
+            MaintenanceRequest.property_id == int(property_id))
     if lease_id:
         query = query.filter(MaintenanceRequest.lease_id == int(lease_id))
     if status:
@@ -73,16 +93,21 @@ async def list_requests(property_id: Optional[str], lease_id: Optional[str], sta
     result = await db.execute(query)
     return result.scalars().all()
 
+
 async def get_request(request_id: str, db: AsyncSession):
-    
+
     result = await db.execute(select(MaintenanceRequest).filter(MaintenanceRequest.id == int(request_id)))
     req = result.scalars().first()
     if not req:
         raise HTTPException(404, "Maintenance request not found")
     return req
 
-async def update_status(request_id: str, body: MaintenanceStatusUpdate, db: AsyncSession):
-    
+
+async def update_status(
+        request_id: str,
+        body: MaintenanceStatusUpdate,
+        db: AsyncSession):
+
     allowed = ("OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED")
     if body.status.upper() not in allowed:
         raise HTTPException(400, f"Status must be one of: {allowed}")
@@ -94,35 +119,42 @@ async def update_status(request_id: str, body: MaintenanceStatusUpdate, db: Asyn
 
     req.status = body.status.upper()
     req.comment = body.comment
-    
+
     try:
         await db.commit()
         await db.refresh(req)
     except Exception:
         await db.rollback()
         raise
-    
-    return {"message": f"Status updated to {body.status}", "request_id": str(req.id)}
+
+    return {
+        "message": f"Status updated to {
+            body.status}",
+        "request_id": str(
+            req.id)}
+
 
 async def check_request_exists(request_id: str, db: AsyncSession):
-    
+
     result = await db.execute(select(MaintenanceRequest).filter(MaintenanceRequest.id == int(request_id)))
     return result.scalars().first()
 
+
 async def delete_request(request_id: str, user_id: str, db: AsyncSession):
-    
+
     result = await db.execute(select(MaintenanceRequest).filter(MaintenanceRequest.id == int(request_id)))
     req = result.scalars().first()
     if not req:
         raise HTTPException(404, "Maintenance request not found")
     if req.tenant_id != int(user_id):
-        raise HTTPException(403, "You can only delete your own maintenance requests")
-    
+        raise HTTPException(
+            403, "You can only delete your own maintenance requests")
+
     try:
         await db.delete(req)
         await db.commit()
     except Exception:
         await db.rollback()
         raise
-        
+
     return {"message": "Maintenance request deleted successfully"}

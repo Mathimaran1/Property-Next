@@ -9,9 +9,9 @@ password = input("Enter Admin Password: ")
 db = SessionLocal()
 
 admin = User(
-    full_name="System Admin", 
-    email=email, 
-    password=hash_password(password), 
+    full_name="System Admin",
+    email=email,
+    password=hash_password(password),
     is_active=True
 )
 db.add(admin)

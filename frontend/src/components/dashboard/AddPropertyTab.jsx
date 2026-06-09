@@ -54,7 +54,11 @@ function AddPropertyTab({ handleCreateProperty }) {
           <textarea required name="description" placeholder="Describe the property..." className="w-full border p-2 rounded h-24 focus:outline-none focus:ring-2 focus:ring-brandRed" />
         </div>
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Images</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Proof of Ownership (PDF/Image)</label>
+          <input required type="file" name="proof" accept=".pdf,image/*" className="w-full border p-2 rounded" />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Property Images</label>
           <input type="file" name="images" multiple accept="image/*" className="w-full border p-2 rounded" />
         </div>
         <div className="md:col-span-2 mt-4">

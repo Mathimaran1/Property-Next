@@ -286,6 +286,19 @@ export default function AdminDashboard() {
                             <p className="text-sm text-gray-600 mt-1">{prop.city} | {prop.property_type}</p>
                             <p className="text-sm text-gray-800 mt-1 font-semibold">Rent: ₹{prop.monthly_rent}/mo</p>
                             <p className="text-sm text-gray-500 mt-2">Owner: {prop.owner_name} ({prop.owner_email})</p>
+                            
+                            <div className="mt-3 flex gap-4">
+                              {prop.proof_url && (
+                                <a href={`http://localhost:8000${prop.proof_url}`} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline text-sm font-medium flex items-center gap-1">
+                                  📄 View Proof of Ownership
+                                </a>
+                              )}
+                              {prop.image_urls && prop.image_urls.length > 0 && (
+                                <a href={`http://localhost:8000${prop.image_urls[0]}`} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline text-sm font-medium flex items-center gap-1">
+                                  🖼️ View Uploaded Image
+                                </a>
+                              )}
+                            </div>
                           </div>
                           <span className={`px-2 py-1 text-xs font-semibold rounded-full ${prop.status === 'PUBLISHED' ? 'bg-green-100 text-green-800' : prop.status === 'REJECTED' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`}>
                             {prop.status}

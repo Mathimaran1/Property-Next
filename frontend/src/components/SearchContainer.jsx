@@ -1,21 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/AuthContext";
 
 function SearchContainer({ onSearch }) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("Rent");
-  const [city, setCity] = useState("Chennai");
-  const [propertyType, setPropertyType] = useState("Apartment");
+  const [city, setCity] = useState("");
+  const [propertyType, setPropertyType] = useState("All");
   const [bhk, setBhk] = useState("");
 
   const handleSearch = () => {
     if (onSearch) {
-      const params = { city, property_type: propertyType };
+      const params = {};
+      if (city) params.city = city;
+      if (propertyType && propertyType !== "All") params.property_type = propertyType;
       if (bhk) params.bhk = bhk;
       onSearch(params);
     }
   };
+
+  // Automatically trigger search when filters change
+  useEffect(() => {
+    handleSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, propertyType, bhk]);
   
   return (
     <div className="max-w-4xl mx-auto px-4 mt-8">
@@ -45,7 +53,7 @@ function SearchContainer({ onSearch }) {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-6 mt-6 p-4 border border-gray-200 rounded shadow-sm bg-white">
-        {["Apartment", "House", "Villa"].map((type) => (
+        {["All", "Apartment", "House", "Villa"].map((type) => (
           <label key={type} className="flex items-center gap-2 cursor-pointer">
             <input 
               type="radio" 

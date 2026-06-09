@@ -86,6 +86,23 @@ async def upload_images(
     await property_service.save_property_images(property_id, image_urls)
     return {"message": f"{len(image_urls)} image(s) uploaded", "urls": image_urls}
 
+@router.post("/{property_id}/proof")
+async def upload_proof(
+    property_id: str,
+    proof: UploadFile = File(...),
+    current_user: dict = Depends(require_roles("SELLER", "ADMIN")),
+):
+    folder = os.path.join(UPLOAD_DIR, "properties_proof", property_id)
+    os.makedirs(folder, exist_ok=True)
+    data = await proof.read()
+    safe_name = f"{uuid.uuid4()}_{os.path.basename(proof.filename)}"
+    with open(os.path.join(folder, safe_name), "wb") as f:
+        f.write(data)
+    proof_url = f"/uploads/properties_proof/{property_id}/{safe_name}"
+
+    await property_service.save_property_proof(property_id, proof_url)
+    return {"message": "Proof document uploaded", "url": proof_url}
+
 @router.delete("/{property_id}")
 async def delete_property(
     property_id: str,

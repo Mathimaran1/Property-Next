@@ -18,7 +18,7 @@ async def book_appointment(body: AppointmentCreate, user_id: str, db: AsyncSessi
             owner_id = prop.owner_id
 
     new_appt = Appointment(
-        user_id=int(user_id),
+        user_id=int(user_id) if user_id else None,
         property_id=body.property_id,
         owner_id=owner_id,
         full_name=body.full_name,

@@ -2,7 +2,18 @@ import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import AdminDashboard from "./AdminDashboard";
-import api from "../services/api";
+import api, {
+  updateApplicationStatus,
+  updateAppointmentStatus,
+  updateMaintenanceRequestStatus,
+  updateProperty,
+  deleteProperty,
+  createLease,
+  createMaintenanceRequest,
+  createProperty,
+  uploadPropertyImages,
+  uploadPropertyProof,
+} from "../services/api";
 import { useAuth } from "../hooks/AuthContext";
 import TenantApplicationsTab from "../components/dashboard/TenantApplicationsTab";
 import TenantAppointmentsTab from "../components/dashboard/TenantAppointmentsTab";
@@ -142,7 +153,9 @@ function Dashboard() {
       fetchTenantData();
       if (user.roles?.includes('SELLER')) fetchSellerData();
     } catch (err) {
-      alert("Failed to update status.");
+      const detail = err.response?.data?.detail || err.message;
+      const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
+      alert(`Failed to update status: ${msg}`);
     }
   };
 
@@ -151,7 +164,9 @@ function Dashboard() {
       await updateAppointmentStatus(id, status);
       fetchSellerData();
     } catch (err) {
-      alert("Failed to update appointment status.");
+      const detail = err.response?.data?.detail || err.message;
+      const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
+      alert(`Failed to update appointment status: ${msg}`);
     }
   };
 
@@ -166,7 +181,9 @@ function Dashboard() {
       fetchTenantData();
       if (user.roles?.includes('SELLER')) fetchSellerData();
     } catch (err) {
-      alert("Failed to update maintenance request status.");
+      const detail = err.response?.data?.detail || err.message;
+      const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
+      alert(`Failed to update maintenance request status: ${msg}`);
     }
   };
 
@@ -175,7 +192,9 @@ function Dashboard() {
       await updateProperty(id, { is_available: false });
       fetchSellerData();
     } catch (err) {
-      alert("Failed to mark as sold.");
+      const detail = err.response?.data?.detail || err.message;
+      const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
+      alert(`Failed to mark as sold: ${msg}`);
     }
   };
 
@@ -184,7 +203,9 @@ function Dashboard() {
       await updateProperty(id, { is_available: true });
       fetchSellerData();
     } catch (err) {
-      alert("Failed to mark as available.");
+      const detail = err.response?.data?.detail || err.message;
+      const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
+      alert(`Failed to mark as available: ${msg}`);
     }
   };
 
@@ -194,7 +215,9 @@ function Dashboard() {
         await deleteProperty(id);
         fetchSellerData();
       } catch (err) {
-        alert("Failed to delete property.");
+        const detail = err.response?.data?.detail || err.message;
+        const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
+        alert(`Failed to delete property: ${msg}`);
       }
     }
   };
@@ -203,7 +226,9 @@ function Dashboard() {
     e.preventDefault();
     const formData = new FormData(e.target);
     const images = formData.getAll('images');
+    const proofFile = formData.get('proof');
     formData.delete('images');
+    formData.delete('proof');
     
     const propertyData = {
       title: formData.get('title'),
@@ -220,10 +245,16 @@ function Dashboard() {
     try {
       const newProp = await createProperty(propertyData);
       
+      if (proofFile && proofFile.name) {
+        const proofForm = new FormData();
+        proofForm.append('proof', proofFile);
+        await uploadPropertyProof(newProp.property_id, proofForm);
+      }
+
       if (images && images.length > 0 && images[0].name) {
         const imageForm = new FormData();
         images.forEach(img => imageForm.append('images', img));
-        await uploadPropertyImages(newProp.id, imageForm);
+        await uploadPropertyImages(newProp.property_id, imageForm);
       }
       
       alert('Property created successfully!');
@@ -258,9 +289,9 @@ function Dashboard() {
       if (user.roles?.includes('SELLER')) fetchSellerData();
       setActiveTab('leases');
     } catch (err) {
-      const detail = err.response?.data?.detail;
+      const detail = err.response?.data?.detail || err.message;
       const msg = typeof detail === 'object' ? JSON.stringify(detail) : detail;
-      alert(msg || 'Failed to create lease.');
+      alert(`Failed to create lease: ${msg}`);
     }
   };
 

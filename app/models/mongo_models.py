@@ -7,6 +7,7 @@ class PropertyDetails(Document):
     amenities: List[str] = []
     image_urls: List[str] = []
     inspection_reports: List[str] = []
+    proof_url: str = ""
 
     class Settings:
         name = "property_details"

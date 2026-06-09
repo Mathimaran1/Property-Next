@@ -29,10 +29,11 @@ def to_dict_prop(prop, mongo_detail: Optional[PropertyDetails], owner=None):
             "description": mongo_detail.description,
             "amenities": mongo_detail.amenities,
             "image_urls": mongo_detail.image_urls,
-            "inspection_reports": mongo_detail.inspection_reports
+            "inspection_reports": mongo_detail.inspection_reports,
+            "proof_url": getattr(mongo_detail, "proof_url", "")
         })
     else:
-        d.update({"description": "", "amenities": [], "image_urls": [], "inspection_reports": []})
+        d.update({"description": "", "amenities": [], "image_urls": [], "inspection_reports": [], "proof_url": ""})
     return d
 
 async def get_properties(
@@ -233,6 +234,15 @@ async def save_property_images(property_id: str, urls: list):
         await detail.insert()
     
     detail.image_urls.extend(urls)
+    await detail.save()
+
+async def save_property_proof(property_id: str, proof_url: str):
+    detail = await PropertyDetails.find_one(PropertyDetails.property_id == property_id)
+    if not detail:
+        detail = PropertyDetails(property_id=property_id)
+        await detail.insert()
+    
+    detail.proof_url = proof_url
     await detail.save()
 
 async def delete_property(property_id: str, user_id: str, roles: list, db: AsyncSession):

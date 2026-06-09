@@ -88,6 +88,13 @@ export const uploadPropertyImages = async (id, formData) => {
   return response.data;
 };
 
+export const uploadPropertyProof = async (id, formData) => {
+  const response = await api.post(`/properties/${id}/proof`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+  return response.data;
+};
+
 // Application Services
 export const applyForProperty = async (data) => {
   const response = await api.post('/applications/', data);

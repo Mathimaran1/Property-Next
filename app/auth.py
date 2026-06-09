@@ -3,6 +3,7 @@ import os
 import jwt
 import bcrypt
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
@@ -33,6 +34,16 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
         raise HTTPException(401, "Token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(401, "Invalid token")
+
+optional_security = HTTPBearer(auto_error=False)
+
+def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(optional_security)) -> Optional[dict]:
+    if not credentials:
+        return None
+    try:
+        return jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
+    except Exception:
+        return None
 
 def require_roles(*roles):
     

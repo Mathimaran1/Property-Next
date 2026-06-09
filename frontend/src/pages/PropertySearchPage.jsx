@@ -14,8 +14,8 @@ function HomePage() {
     setLoading(true);
     setError(null);
     try {
-      // Always filter for available properties unless overridden
-      const data = await getProperties({ available: true, ...params });
+      // During testing, fetch all properties so filters can be fully tested
+      const data = await getProperties(params);
       
       // If your API returns data inside an 'items' or 'data' field, adjust this
       const items = Array.isArray(data) ? data : data.items || [];

@@ -5,6 +5,7 @@ trigger:
       - master
       - develop
       - dev
+      - V1
 
 resources:
   containers:

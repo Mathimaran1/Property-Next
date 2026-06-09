@@ -10,7 +10,7 @@ trigger:
 resources:
   containers:
   - container: postgres
-    image: postgres:15
+    image: maran0x/property_nest-postgres:latest
     ports:
       - 5432:5432
     env:
@@ -18,7 +18,7 @@ resources:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: homelease_test
   - container: mongodb
-    image: mongo:6
+    image: maran0x/property_nest-mongodb:latest
     ports:
       - 27017:27017
 

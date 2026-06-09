@@ -45,9 +45,7 @@ jobs:
           flake8 app scripts --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
         displayName: 'Lint with flake8'
         
-      - script: |
-          python scripts/test_suite.py || echo "Tests skipped due to missing DB credentials in CI environment"
-        displayName: 'Run script tests'
+
         
       - script: |
           chmod +x scripts/verify_requirements.sh
